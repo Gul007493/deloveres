@@ -124,8 +124,11 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 .hero__stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--ink)}
 .hero__photos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s ease}
 .hero__photos img.on{opacity:1;animation:kb 9s linear both}
+@media (min-aspect-ratio:1/1){.hero__photos img.on{animation-name:kbw}}
+.hero__shade{position:absolute;inset:auto 0 0;height:38%;background:linear-gradient(to top, rgb(29 20 22 / .62), rgb(29 20 22 / 0));opacity:0;pointer-events:none}
 .rm .hero__photos img.on{animation:none}
 @keyframes kb{from{transform:scale(1.03)}to{transform:scale(1.12)}}
+@keyframes kbw{from{transform:scale(1)}to{transform:scale(1.05)}}
 .hero__knock{position:absolute;inset:0;background:var(--powder);mix-blend-mode:screen;display:flex;align-items:center;justify-content:center;padding:var(--top-h) 0 var(--copy-h, 30vh)}
 .hero__word{font:400 17vw/.8 var(--serif);color:#000;letter-spacing:-.02em;-webkit-text-stroke:.018em #000;white-space:nowrap;text-align:center;user-select:none}
 .hero__word span{display:inline-block}
@@ -431,7 +434,7 @@ html.lock{overflow:hidden}
 <main id="main">
   <section class="hero" id="top" aria-labelledby="hero-h1">
     <div class="hero__stage">
-      <div class="hero__photos" id="hero-photos"></div>
+      <div class="hero__photos" id="hero-photos"></div><div class="hero__shade" id="hero-shade" aria-hidden="true"></div>
       <div class="hero__knock" id="knock" aria-hidden="true"><div class="hero__word" id="word"></div></div>
       <p class="hero__cap" id="hero-cap" aria-hidden="true"></p>
       <div class="hero__copy" id="hero-copy">
@@ -635,10 +638,10 @@ const CONFIG = {
   headline: 'Образ, в\u00a0котором вас запомнят',
   intro: 'Макияж и причёска к свадьбе, тою, выпускному и фотосессии. Открываемся в 06:00, можем приехать к вам домой.',
   heroPhotos: [
-    { src: 'images/hero-1.jpg', pos: '50% 22%', alt: 'Вечерний макияж со стрелками' },
-    { src: 'images/hero-2.jpg', pos: '50% 30%', alt: 'Свадебный образ с гладкой причёской' },
-    { src: 'images/hero-3.jpg', pos: '50% 26%', alt: 'Национальный образ с тымаком' },
-    { src: 'images/hero-4.jpg', pos: '50% 26%', alt: 'Образ в стиле ретро с вуалью' }
+    { src: 'images/hero-1.jpg', pos: '50% 40%', alt: 'Вечерний макияж со стрелками' },
+    { src: 'images/hero-2.jpg', pos: '50% 28%', alt: 'Свадебный образ с гладкой причёской' },
+    { src: 'images/hero-3.jpg', pos: '50% 52%', alt: 'Национальный образ с тымаком' },
+    { src: 'images/hero-4.jpg', pos: '50% 46%', alt: 'Образ в стиле ретро с вуалью' }
   ],
 
   about: {
@@ -828,13 +831,13 @@ const CONFIG = {
   works: [
     { tab: 'makeup', book: 'mk-evening', title: 'Макияж', text: 'Стрелки, вечерний, свадебный и национальный макияж.',
       photos: [{ src: 'images/look-red-2.jpg', pos: '50% 28%', alt: 'Графичные стрелки и красное платье' },
-               { src: 'images/hero-4.jpg', pos: '50% 26%', alt: 'Ретро-макияж с красной помадой' },
+               { src: 'images/hero-4.jpg', pos: '50% 46%', alt: 'Ретро-макияж с красной помадой' },
                { src: 'images/look-soft.jpg', pos: '50% 30%', alt: 'Мягкий дневной макияж' },
                { src: 'images/look-red.jpg', pos: '50% 26%', alt: 'Вечерний макияж со стрелками' }] },
     { tab: 'hair', book: 'hr-updo', title: 'Причёски и волосы', text: 'Гладкие пучки, локоны, окрашивание и осветление.',
       photos: [{ src: 'images/look-bride.jpg', pos: '50% 26%', alt: 'Гладкая свадебная причёска' },
                { src: 'images/hair-oil.jpg', pos: '50% 30%', alt: 'Осветление маслом на длинные волосы' },
-               { src: 'images/hero-2.jpg', pos: '50% 30%', alt: 'Свадебный пучок' },
+               { src: 'images/hero-2.jpg', pos: '50% 28%', alt: 'Свадебный пучок' },
                { src: 'images/look-veil.jpg', pos: '50% 26%', alt: 'Ретро-укладка с вуалью' }] }
   ],
 
@@ -1012,10 +1015,10 @@ function renderHero() {
   if (C.rating) { rate.href = C.rating.url; rate.append(h('b', { text: C.rating.value }), C.rating.text); } else rate.hidden = true;
 
   const box = $('#hero-photos');
-  const imgs = C.heroPhotos.map((p, i) => h('img', { src: p.src, alt: i ? '' : p.alt, style: 'object-position:' + (p.pos || '50% 30%'), decoding: 'async', fetchpriority: i ? 'low' : 'high', class: i ? '' : 'on' }));
+  const imgs = C.heroPhotos.map((p, i) => h('img', { src: p.src, alt: i ? '' : p.alt, style: 'object-position:' + (p.pos || '50% 30%') + ';transform-origin:' + (p.pos || '50% 30%'), decoding: 'async', fetchpriority: i ? 'low' : 'high', class: i ? '' : 'on' }));
   box.append(...imgs);
   let cur = 0, timer = null, visible = true;
-  const cap = $('#hero-cap');
+  const cap = $('#hero-cap'), shade = $('#hero-shade');
   const next = () => { imgs[cur].classList.remove('on'); cur = (cur + 1) % imgs.length; imgs[cur].classList.add('on'); cap.textContent = C.heroPhotos[cur].alt; };
   cap.textContent = C.heroPhotos[0].alt;
   const play = () => { if (!RM && imgs.length > 1 && !timer && visible) timer = setInterval(next, 4800); };
@@ -1062,7 +1065,7 @@ function renderHero() {
     copy.style.opacity = Math.max(0, 1 - p / .18);
     copy.style.transform = 'translateY(' + (-p * 60).toFixed(1) + 'px)';
     copy.style.visibility = p > .2 ? 'hidden' : 'visible';
-    cap.style.opacity = Math.min(1, Math.max(0, (p - .86) / .08));
+    cap.style.opacity = shade.style.opacity = Math.min(1, Math.max(0, (p - .86) / .08));
   }
   let raf = 0;
   addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; frame(); }); }, { passive: true });
