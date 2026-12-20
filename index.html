@@ -75,23 +75,32 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 .orn-defs{position:absolute;width:0;height:0}
 
 /* кнопки и ссылки */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;font-weight:500;font-size:16px;line-height:1.2;text-decoration:none;text-align:center;transition:background .3s,color .3s,border-color .3s,transform .3s var(--ease)}
+.btn{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;font-weight:500;font-size:16px;line-height:1.2;text-decoration:none;text-align:center;transition:color .45s var(--ease),border-color .45s var(--ease),transform .35s var(--ease)}
+/* наведение: заливка растекается кругом из точки, где вошёл курсор, — как мазок помады */
+.btn::before,.rbtn::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:var(--fill, var(--ink));clip-path:circle(0% at var(--x, 50%) var(--y, 50%));transition:clip-path .6s var(--ease)}
+.btn > *,.rbtn > *{transition:transform .45s var(--ease)}
+@media (hover:hover){
+  .btn:hover::before,.rbtn:hover::before{clip-path:circle(200% at var(--x, 50%) var(--y, 50%))}
+  .btn:hover{transform:translateY(-2px)}
+  .btn:hover .ic{transform:translateX(3px)}
+}
+.btn:focus-visible::before,.rbtn:focus-visible::before{clip-path:circle(200% at 50% 50%)}
 .btn:active{transform:scale(.98)}
-.btn--wine{background:var(--wine);color:var(--powder)}
-.btn--wine:hover{background:var(--ink)}
-.btn--line{border:1px solid currentColor}
-.btn--line:hover{background:var(--ink);border-color:var(--ink);color:var(--powder)}
-.on-wine .btn--line:hover{background:var(--powder);border-color:var(--powder);color:var(--wine)}
-.btn--light{background:var(--powder);color:var(--wine)}
-.btn--light:hover{background:var(--rose)}
+.btn--wine{background:var(--wine);color:var(--powder);--fill:var(--ink)}
+.btn--line{border:1px solid currentColor;--fill:var(--ink)}
+.btn--line:hover,.btn--line:focus-visible{border-color:var(--ink);color:var(--powder)}
+.on-wine .btn--line{--fill:var(--powder)}
+.on-wine .btn--line:hover,.on-wine .btn--line:focus-visible{border-color:var(--powder);color:var(--wine)}
+.btn--light{background:var(--powder);color:var(--wine);--fill:var(--rose)}
 .btn--sm{min-height:44px;padding:0 20px;font-size:15px}
 .ic{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .link{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.28em;transition:color .25s}
 .link:hover{color:var(--wine)}
 .on-wine .link:hover{color:var(--rose)}
-.rbtn{width:52px;height:52px;flex:none;border-radius:999px;border:1px solid currentColor;display:grid;place-items:center;transition:background .25s,color .25s}
-.rbtn:hover{background:var(--ink);color:var(--powder);border-color:var(--ink)}
-.on-wine .rbtn:hover{background:var(--powder);color:var(--wine);border-color:var(--powder)}
+.rbtn{position:relative;isolation:isolate;overflow:hidden;width:52px;height:52px;flex:none;border-radius:999px;border:1px solid currentColor;display:grid;place-items:center;transition:color .45s var(--ease),border-color .45s var(--ease);--fill:var(--ink)}
+.rbtn:hover,.rbtn:focus-visible{color:var(--powder);border-color:var(--ink)}
+.on-wine .rbtn{--fill:var(--powder)}
+.on-wine .rbtn:hover,.on-wine .rbtn:focus-visible{color:var(--wine);border-color:var(--powder)}
 .navbtns{display:flex;gap:10px}
 .orn{display:block;width:100%;height:24px}
 .orn rect{fill:url(#orn)}
@@ -314,7 +323,7 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 .st{display:grid;gap:clamp(36px, 5vw, 88px)}
 @media (min-width:900px){.st{grid-template-columns:minmax(0, 6fr) minmax(0, 5fr);align-items:center}}
 .st__photo{aspect-ratio:4/5;overflow:hidden}
-.st__photo img{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.st__photo img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
 @media (min-width:900px){.st__photo{order:2}}
 .st__list{margin-top:clamp(32px, 4vw, 48px);border-top:1px solid var(--ink)}
 .st__item{padding:24px 0;border-bottom:1px solid var(--line);display:grid;gap:10px}
@@ -865,7 +874,7 @@ const CONFIG = {
   study: {
     title: 'Научим краситься как визажист',
     lead: 'Два курса: чтобы работать визажистом или чтобы собирать образ самой.',
-    photo: 'images/study.jpg', alt: 'Ученица на курсе визажа в студии',
+    photo: 'images/study-retro.webp', alt: 'Ретро-образ: светлые локоны, стрелки и кружевная перчатка',
     courses: [
       { title: 'Курс визажиста с\u00a0нуля', text: 'Для тех, кто хочет сделать макияж профессией.', book: 'course-pro' },
       { title: '«Сам себе визажист»', text: 'Для себя: два дня, дневной и вечерний макияж, разбор вашей косметички.', book: 'course-self' }
@@ -952,6 +961,14 @@ const tabTiers = tab => Object.keys(C.tiers || {}).filter(k => tab.groups.some(g
 const waLink = text => 'https://wa.me/' + C.contacts.whatsapp + (text ? '?text=' + encodeURIComponent(text) : '');
 const waBtn = (label, text, cls = 'btn btn--line') => h('a', { class: cls, href: waLink(text), target: '_blank', rel: 'noopener' }, icon('wa'), label);
 const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v || ''; return el; };
+/* точка входа курсора — отсюда растекается заливка кнопки */
+document.addEventListener('pointerover', e => {
+  const b = e.target.closest && e.target.closest('.btn, .rbtn');
+  if (!b || b.contains(e.relatedTarget)) return;
+  const r = b.getBoundingClientRect();
+  b.style.setProperty('--x', (e.clientX - r.left) + 'px');
+  b.style.setProperty('--y', (e.clientY - r.top) + 'px');
+});
 const hide = id => { const el = document.getElementById(id); if (el) el.hidden = true; };
 const replay = el => { el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); };
 
